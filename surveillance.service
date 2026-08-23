@@ -1,0 +1,23 @@
+[Unit]
+Description=Home LAN Surveillance (camera record + live stream)
+After=network-online.target mnt-seagate.mount
+Wants=network-online.target
+RequiresMountsFor=/mnt/seagate
+
+[Service]
+Type=simple
+User=gfdr
+Group=gfdr
+WorkingDirectory=/home/gfdr/surveillance
+ExecStart=/usr/bin/python3 /home/gfdr/surveillance/app.py
+Restart=always
+RestartSec=5
+# 进程崩溃/被杀后自动拉起；连续失败保护
+StartLimitIntervalSec=300
+StartLimitBurst=10
+# 资源约束（800MB 内存小盒子，防止失控；x264 转码模式实测峰值 ~350MB）
+MemoryMax=500M
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target
